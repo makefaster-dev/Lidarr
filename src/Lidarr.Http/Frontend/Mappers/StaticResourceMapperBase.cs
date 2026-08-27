@@ -30,6 +30,10 @@ namespace Lidarr.Http.Frontend.Mappers
         protected abstract string FolderPath { get; }
         protected abstract string MapPath(string resourceUrl);
 
+        // Only safe for mappers that serve the on-disk file unmodified: a mapper
+        // that generates or rewrites content must not serve a stale sibling.
+        protected virtual bool AllowPrecompressedSiblings => false;
+
         public abstract bool CanHandle(string resourceUrl);
 
         public string Map(string resourceUrl)
@@ -54,6 +58,11 @@ namespace Lidarr.Http.Frontend.Mappers
                 if (!_mimeTypeProvider.TryGetContentType(filePath, out var contentType))
                 {
                     contentType = "application/octet-stream";
+                }
+
+                if (AllowPrecompressedSiblings)
+                {
+                    return Task.FromResult<IActionResult>(new PrecompressedFileResult(filePath, contentType));
                 }
 
                 return Task.FromResult<IActionResult>(new FileStreamResult(GetContentStream(filePath), new MediaTypeHeaderValue(contentType)

@@ -285,6 +285,7 @@ namespace NzbDrone.Host
             app.UseMiddleware<UrlBaseMiddleware>(configFileProvider.UrlBase);
             app.UseMiddleware<StartingUpMiddleware>();
             app.UseMiddleware<CacheHeaderMiddleware>();
+            app.UseMiddleware<EtagMiddleware>();
             app.UseMiddleware<IfModifiedMiddleware>();
             app.UseMiddleware<BufferingMiddleware>(new List<string> { "/api/v1/command" });
 

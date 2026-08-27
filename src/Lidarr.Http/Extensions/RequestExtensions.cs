@@ -101,5 +101,13 @@ namespace Lidarr.Http.Extensions
             headers["Cache-Control"] = "max-age=31536000, public";
             headers["Last-Modified"] = BuildInfo.BuildDateTime.ToString("r");
         }
+
+        public static void AllowShortLivedCache(this IHeaderDictionary headers)
+        {
+            headers.Remove("Pragma");
+            headers.Remove("Expires");
+            headers["Cache-Control"] = "private, max-age=300";
+            headers["Last-Modified"] = BuildInfo.BuildDateTime.ToString("r");
+        }
     }
 }
