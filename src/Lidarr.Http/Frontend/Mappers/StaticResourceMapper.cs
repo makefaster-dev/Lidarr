@@ -20,6 +20,8 @@ namespace Lidarr.Http.Frontend.Mappers
 
         protected override string FolderPath => Path.Combine(_appFolderInfo.StartUpFolder, _configFileProvider.UiFolder);
 
+        protected override bool AllowPrecompressedSiblings => true;
+
         protected override string MapPath(string resourceUrl)
         {
             var path = resourceUrl.Replace('/', Path.DirectorySeparatorChar);
