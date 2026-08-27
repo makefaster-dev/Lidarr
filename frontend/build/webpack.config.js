@@ -53,7 +53,13 @@ module.exports = (env) => {
       ],
       alias: {
         jquery: 'jquery/dist/jquery.min',
-        'react-middle-truncate': 'react-middle-truncate/lib/react-middle-truncate'
+        'react-middle-truncate': 'react-middle-truncate/lib/react-middle-truncate',
+
+        // Node-only dependencies of SignalR's universal build. The browser code
+        // paths never touch them, but without these stubs webpack bundles
+        // fetch-cookie plus its tough-cookie/psl dependency tree into the boot chunk.
+        'fetch-cookie': false,
+        eventsource: false
       },
       fallback: {
         buffer: false,
@@ -89,6 +95,13 @@ module.exports = (env) => {
       new webpack.DefinePlugin({
         __DEV__: !isProduction,
         'process.env.NODE_ENV': isProduction ? JSON.stringify('production') : JSON.stringify('development')
+      }),
+
+      // Nothing imports moment locales or calls moment.locale(), so keep the
+      // locale files (roughly a third of the library) out of the bundle.
+      new webpack.IgnorePlugin({
+        resourceRegExp: /^\.\/locale$/,
+        contextRegExp: /moment$/
       }),
 
       new MiniCssExtractPlugin({

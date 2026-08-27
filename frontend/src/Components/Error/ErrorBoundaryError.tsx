@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import StackTrace from 'stacktrace-js';
+import type StackTrace from 'stacktrace-js';
 import translate from 'Utilities/String/translate';
 import styles from './ErrorBoundaryError.css';
 
@@ -30,8 +30,12 @@ function ErrorBoundaryError(props: ErrorBoundaryErrorProps) {
 
   useEffect(() => {
     if (error) {
-      StackTrace.fromError(error).then((de) => {
-        setDetailedError(de);
+      // Loaded on demand: resolving stack traces is only needed once an error
+      // has already happened, so the library stays off the boot critical path.
+      import('stacktrace-js').then(({ default: stackTrace }) => {
+        stackTrace.fromError(error).then((de) => {
+          setDetailedError(de);
+        });
       });
     } else {
       setDetailedError(null);
