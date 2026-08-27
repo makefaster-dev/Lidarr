@@ -67,7 +67,10 @@ namespace Lidarr.Http.Frontend
                 {
                     if ((result as FileResult)?.ContentType == "text/html")
                     {
-                        Response.Headers.DisableCache();
+                        // A short freshness window lets repeat visits skip refetching the
+                        // document while every referenced asset stays content-hashed, so a
+                        // new build is still picked up within a minute.
+                        Response.Headers.AllowShortLivedCache();
                     }
 
                     return result;
